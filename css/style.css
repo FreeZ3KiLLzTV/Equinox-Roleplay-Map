@@ -1078,3 +1078,9 @@ button {
     margin: 0 10px 55px 0 !important;
   }
 }
+/* Expandable location groups */
+.location-group { min-width: 0; }
+.group-toggle .postal-pill { white-space: nowrap; }
+.group-children { margin: 2px 0 8px 18px; padding-left: 8px; border-left: 1px solid var(--border-strong); display: grid; gap: 3px; }
+.group-children .location-card { padding: 8px; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; }
+.group-children .location-icon { width: 30px; height: 30px; }
