@@ -1,7 +1,21 @@
 (() => {
   "use strict";
 
-  const locations = window.EQUINOX_LOCATIONS || [];
+  const entries = window.EQUINOX_LOCATIONS || [];
+  const groups = new Map();
+  const locations = entries.flatMap((entry) => {
+    if (!Array.isArray(entry.locations) || !entry.locations.length) return [entry];
+    const { locations: branches, ...parent } = entry;
+    const children = branches.map((branch, index) => ({
+      ...parent, ...branch,
+      id: branch.id || `${parent.id}-${index + 1}`,
+      groupId: parent.id,
+      groupName: parent.name
+    }));
+    groups.set(parent.id, { ...parent, children });
+    return children;
+  });
+  const expandedGroups = new Set();
   const postals = window.EQUINOX_POSTALS || [];
 
   function findNearestPostal(x, y) {
@@ -176,6 +190,14 @@
   let activeTileLayer = buildTileLayer(activeLayerName).addTo(map);
 
   const SVG_ICONS = {
+    fuel: `<svg viewBox="0 0 24 24"><rect x="3" y="3" width="12" height="18" rx="2"/><path d="M6 7h6v5H6zM15 13h2v5a2 2 0 0 0 4 0v-8l-3-3"/></svg>`,
+    bike: `<svg viewBox="0 0 24 24"><circle cx="5" cy="17" r="4"/><circle cx="19" cy="17" r="4"/><path d="m5 17 5-9 5 9H5m5-9h4l5 9M14 5h3"/></svg>`,
+    fish: `<svg viewBox="0 0 24 24"><path d="M3 12c5-7 12-7 16 0-4 7-11 7-16 0Zm16 0 3-4v8Z"/><circle cx="7" cy="11" r=".5"/></svg>`,
+    recycle: `<svg viewBox="0 0 24 24"><path d="m9 4 3-2 4 7m-5-1 5 1 2-4M20 12l2 5-8 1m3-4-3 4 4 4M10 20H5l-3-6m0 4 0-4 5-2"/></svg>`,
+    smartphone: `<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg>`,
+    warehouse: `<svg viewBox="0 0 24 24"><path d="m3 9 9-6 9 6v12H3zM7 21V11h10v10M7 15h10M7 18h10"/></svg>`,
+    terminal: `<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3m6 0h4"/></svg>`,
+
     shield: `
       <svg viewBox="0 0 24 24">
         <path d="M12 3 5 6v5c0 4.7 2.9 8.2 7 10 4.1-1.8 7-5.3 7-10V6l-7-3Z"></path>
@@ -430,7 +452,7 @@
   }
 
   function createPopup(location) {
-    const safeName = escapeHtml(location.name);
+    const safeName = escapeHtml(location.groupName ? `${location.groupName} · ${location.name}` : location.name);
     const safeSubtitle = escapeHtml(location.subtitle || location.categoryLabel);
     const safeCategory = escapeHtml(location.categoryLabel || getCategoryMeta(location.category).label);
     const safePostal = escapeHtml(location.postal || "—");
@@ -570,6 +592,7 @@
 
     const haystack = [
       location.name,
+      location.groupName,
       location.subtitle,
       location.categoryLabel,
       location.postal,
@@ -686,7 +709,19 @@
     const filtered = locations.filter(locationMatches);
     const postalMatches = searchValue.trim() ? findPostalMatches(searchValue) : [];
 
-    const totalResults = filtered.length + postalMatches.length;
+    const grouped = new Map();
+    for (const location of filtered) {
+      const key = location.groupId || location.id;
+      if (!grouped.has(key)) grouped.set(key, []);
+      grouped.get(key).push(location);
+    }
+    const totalResults = grouped.size + postalMatches.length;
+    for (const location of locations) {
+      const marker = markerById.get(location.id);
+      if (filtered.includes(location)) {
+        if (!map.hasLayer(marker)) marker.addTo(map);
+      } else if (map.hasLayer(marker)) map.removeLayer(marker);
+    }
 
     resultCount.textContent = `${totalResults} ${
       totalResults === 1 ? "result" : "results"
@@ -704,9 +739,29 @@
 
     locationList.innerHTML = [
       ...postalMatches.map(postalCardTemplate),
-      ...filtered.map(cardTemplate)
+      ...[...grouped.entries()].map(([id, children]) => {
+        const group = groups.get(id);
+        if (!group) return cardTemplate(children[0]);
+        const open = expandedGroups.has(id);
+        return `<div class="location-group">
+          <button class="location-card group-toggle" type="button" data-group-id="${escapeHtml(id)}" aria-expanded="${open}">
+            <span class="location-icon category-${escapeHtml(group.category)}">${getLocationIconMarkup(group)}</span>
+            <span class="location-info"><strong>${escapeHtml(group.name)}</strong><span>${escapeHtml(group.subtitle)}</span></span>
+            <span class="postal-pill">${children.length} ${open ? '▾' : '▸'}</span>
+          </button>
+          ${open ? `<div class="group-children">${children.map(cardTemplate).join('')}</div>` : ''}
+        </div>`;
+      })
     ].join("");
 
+    locationList.querySelectorAll("[data-group-id]").forEach((card) => {
+      card.addEventListener("click", () => {
+        const id = card.dataset.groupId;
+        if (expandedGroups.has(id)) expandedGroups.delete(id);
+        else expandedGroups.add(id);
+        renderLocations();
+      });
+    });
     locationList.querySelectorAll("[data-location-id]").forEach((card) => {
       card.addEventListener("click", () => {
         focusLocation(card.dataset.locationId);
@@ -722,6 +777,11 @@
 
   function setSelectedCard(id) {
     selectedId = id;
+    const location = locations.find((item) => item.id === id);
+    if (location?.groupId && !expandedGroups.has(location.groupId)) {
+      expandedGroups.add(location.groupId);
+      renderLocations();
+    }
 
     document.querySelectorAll(".location-card").forEach((card) => {
       card.classList.toggle(
@@ -753,12 +813,18 @@
 
   locationSearch.addEventListener("input", (event) => {
     searchValue = event.target.value;
+    if (searchValue.trim()) {
+      for (const [id, group] of groups) {
+        if (group.children.some(locationMatches)) expandedGroups.add(id);
+      }
+    }
     renderLocations();
   });
 
   resetFilters.addEventListener("click", () => {
     activeCategory = "all";
     searchValue = "";
+    expandedGroups.clear();
     locationSearch.value = "";
 
     categoryFilters.querySelectorAll(".filter-chip").forEach((chip) => {
