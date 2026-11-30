@@ -527,8 +527,9 @@
   let revealedMarkerId = null;
   const hiddenMarkerTypes = new Set();
   const storeIds = new Set([
-    "247-supermarket", "ltd-stores", "ammu-nation", "robs-liquor",
-    "raton-fishing-store", "davis-supermarket", "ifruit-store"
+     "247-supermarket",
+     "ltd-stores",
+     "robs-liquor"
   ]);
 
   function markerType(location) {
@@ -544,7 +545,7 @@
     panel.innerHTML = `
       <legend>Map visibility</legend>
       <label><input type="checkbox" value="fuel"> Hide Gas Stations</label>
-      <label><input type="checkbox" value="stores"> Hide Stores</label>
+      <label><input type="checkbox" value="stores"> Hide Convenience Stores</label>
     `;
     categoryFilters.after(panel);
     panel.addEventListener("change", (event) => {
