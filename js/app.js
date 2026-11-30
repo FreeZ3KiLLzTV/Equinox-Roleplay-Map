@@ -524,6 +524,38 @@
   let activeCategory = "all";
   let searchValue = "";
   let selectedId = null;
+  let revealedMarkerId = null;
+  const hiddenMarkerTypes = new Set();
+  const storeIds = new Set([
+    "247-supermarket", "ltd-stores", "ammu-nation", "robs-liquor",
+    "raton-fishing-store", "davis-supermarket", "ifruit-store"
+  ]);
+
+  function markerType(location) {
+    const id = location.groupId || location.id;
+    if (id === "gas-stations") return "fuel";
+    if (storeIds.has(id)) return "stores";
+    return null;
+  }
+
+  function renderVisibilityControls() {
+    const panel = document.createElement("fieldset");
+    panel.className = "marker-visibility";
+    panel.innerHTML = `
+      <legend>Map visibility</legend>
+      <label><input type="checkbox" value="fuel"> Hide gas stations</label>
+      <label><input type="checkbox" value="stores"> Hide stores</label>
+    `;
+    categoryFilters.after(panel);
+    panel.addEventListener("change", (event) => {
+      const input = event.target;
+      if (!input.matches('input[type="checkbox"]')) return;
+      if (input.checked) hiddenMarkerTypes.add(input.value);
+      else hiddenMarkerTypes.delete(input.value);
+      revealedMarkerId = null;
+      renderLocations();
+    });
+  }
 
   const CATEGORY_ORDER = [
     "law-enforcement",
@@ -718,7 +750,7 @@
     const totalResults = grouped.size + postalMatches.length;
     for (const location of locations) {
       const marker = markerById.get(location.id);
-      if (filtered.includes(location)) {
+      if (filtered.includes(location) && (!hiddenMarkerTypes.has(markerType(location)) || revealedMarkerId === location.id)) {
         if (!map.hasLayer(marker)) marker.addTo(map);
       } else if (map.hasLayer(marker)) map.removeLayer(marker);
     }
@@ -798,6 +830,7 @@
     if (!location || !marker) return;
 
     selectedId = id;
+    revealedMarkerId = id;
     renderLocations();
 
     map.flyTo([location.y, location.x], Math.max(map.getZoom(), 5), {
@@ -825,6 +858,9 @@
     activeCategory = "all";
     searchValue = "";
     expandedGroups.clear();
+    hiddenMarkerTypes.clear();
+    revealedMarkerId = null;
+    document.querySelectorAll(".marker-visibility input").forEach((input) => { input.checked = false; });
     locationSearch.value = "";
 
     categoryFilters.querySelectorAll(".filter-chip").forEach((chip) => {
@@ -982,6 +1018,7 @@
 
   applyBranding();
   renderFilters();
+  renderVisibilityControls();
   renderLocations();
 
   window.setTimeout(() => {
