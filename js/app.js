@@ -543,8 +543,8 @@
     panel.className = "marker-visibility";
     panel.innerHTML = `
       <legend>Map visibility</legend>
-      <label><input type="checkbox" value="fuel"> Hide gas stations</label>
-      <label><input type="checkbox" value="stores"> Hide stores</label>
+      <label><input type="checkbox" value="fuel"> Hide Gas Stations</label>
+      <label><input type="checkbox" value="stores"> Hide Stores</label>
     `;
     categoryFilters.after(panel);
     panel.addEventListener("change", (event) => {
