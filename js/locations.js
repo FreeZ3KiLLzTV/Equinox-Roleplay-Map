@@ -156,6 +156,66 @@ window.EQUINOX_LOCATIONS = [
     "link": "#"
   },
   {
+    "id": "skate-park",
+    "name": "Skate Park",
+    "category": "public",
+    "categoryLabel": "Public Recreation",
+    "icon": "bike",
+    "subtitle": "Recreation & Leisure",
+    "x": -600.99,
+    "y": -2333.32,
+    "description": "Public skate park featuring ramps, rails, and recreational space for skateboarding, BMX riding, and social gatherings.",
+    "link": "#"
+  },
+  {
+    "id": "lsia-car-rental",
+    "name": "LSIA Car Rental",
+    "category": "public",
+    "categoryLabel": "Public Service",
+    "icon": "car",
+    "subtitle": "Vehicle Rentals",
+    "x": -805.29,
+    "y": -2416.11,
+    "description": "Convenient vehicle rentals at Los Santos International Airport, providing temporary transportation for new arrivals, visitors, and residents.",
+    "link": "#"
+  },
+  {
+    "id": "ifruit-store",
+    "name": "iFruit Store",
+    "category": "public",
+    "categoryLabel": "Retail & Electronics",
+    "icon": "smartphone",
+    "subtitle": "Mobile Phones & Accessories",
+    "x": -1037.78,
+    "y": -2761.86,
+    "description": "Shop for mobile phones and accessories at the iFruit Store, conveniently located at Los Santos International Airport for new arrivals and residents.",
+    "link": "#"
+  },
+  {
+    "id": "storage-units",
+    "name": "Storage Units",
+    "category": "public",
+    "categoryLabel": "Public Service",
+    "icon": "warehouse",
+    "subtitle": "Personal Storage & Rentals",
+    "x": -70.04,
+    "y": -1201.94,
+    "description": "Rent a private storage unit to securely store personal belongings, equipment, and other valuables without needing to own a property.",
+    "link": "#"
+  },
+  {
+    "id": "hacking-den",
+    "name": "Hacking Den",
+    "category": "public",
+    "categoryLabel": "Specialty Services",
+    "icon": "terminal",
+    "subtitle": "Technology & Cyber Operations",
+    "x": 751.93,
+    "y": -1908.31,
+    "description": "A discreet location for acquiring specialized electronic equipment, hacking tools, and exploring underground technological opportunities.",
+    "link": "#"
+  },
+  {
     "id": "bolingbroke",
     "name": "Bolingbroke Penitentiary",
     "category": "government",
