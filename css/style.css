@@ -1084,3 +1084,39 @@ button {
 .group-children { margin: 2px 0 8px 18px; padding-left: 8px; border-left: 1px solid var(--border-strong); display: grid; gap: 3px; }
 .group-children .location-card { padding: 8px; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 7px; }
 .group-children .location-icon { width: 30px; height: 30px; }
+
+/* Optional map marker visibility */
+.marker-visibility {
+  min-width: 0;
+  margin: 12px 0 0;
+  padding: 8px 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.marker-visibility legend {
+  padding: 0 4px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.marker-visibility label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-soft);
+  font-size: 11px;
+  cursor: pointer;
+}
+.marker-visibility input {
+  margin: 0;
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
