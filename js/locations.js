@@ -24,6 +24,39 @@ window.EQUINOX_LOCATIONS = [
     "link": "#"
   },
   {
+    "id": "impound-lots",
+    "name": "Impound Lots",
+    "category": "public",
+    "categoryLabel": "Public Service",
+    "icon": "car",
+    "subtitle": "Vehicle & Boat Recovery",
+    "description": "Public impound facilities where residents can recover impounded vehicles and watercraft throughout San Andreas. Applicable impound fees may apply.",
+    "link": "#",
+    "locations": [
+        {
+            "name": "Los Santos Impound",
+            "subtitle": "Vehicle Impound",
+            "icon": "car",
+            "x": 406.70,
+            "y": -1632.69
+        },
+        {
+            "name": "Los Santos Marine Impound",
+            "subtitle": "Boat & Watercraft Impound",
+            "icon": "ship",
+            "x": -1000.43,
+            "y": -1401.81
+        },
+        {
+            "name": "Paleto Bay Impound",
+            "subtitle": "Vehicle Impound",
+            "icon": "car",
+            "x": -468.88,
+            "y": 6030.32
+        }
+    ]
+  },
+  {
     "id": "pond-cafe",
     "name": "Pond Cafe",
     "category": "food",
